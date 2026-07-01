@@ -1,0 +1,735 @@
+	<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCH 292 — Exam Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F3EA;
+    --paper-2:#EFEADC;
+    --ink:#182238;
+    --ink-soft:#5B6478;
+    --rule:#D9D2BE;
+    --amber:#C9821F;
+    --amber-soft:#F1DDB4;
+    --green:#3E7C59;
+    --green-soft:#DCEAE0;
+    --red:#B23A2E;
+    --red-soft:#F4DCD8;
+    --card:#FFFEFA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:40px 20px 80px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:34px;
+    margin:0 0 6px;
+    line-height:1.15;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0 0 28px;
+    max-width:56ch;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    padding:24px;
+    margin-bottom:20px;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:10px 0 24px;
+  }
+  .chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    padding:7px 12px;
+    border-radius:999px;
+    border:1px solid var(--rule);
+    background:var(--paper-2);
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+  }
+  .chip.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  label.field-label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:22px 0 4px;
+  }
+  label.field-label:first-child{margin-top:0;}
+  select{
+    width:100%;
+    padding:10px 12px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14.5px;
+    border:1px solid var(--rule);
+    border-radius:6px;
+    background:var(--paper-2);
+    color:var(--ink);
+  }
+  .toggle-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:22px;
+  }
+  .switch{
+    width:38px;height:22px;border-radius:999px;background:var(--paper-2);
+    border:1px solid var(--rule);position:relative;cursor:pointer;flex-shrink:0;
+  }
+  .switch .dot{
+    position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+    background:var(--ink-soft);transition:left .15s ease;
+  }
+  .switch.on{background:var(--green-soft);border-color:var(--green);}
+  .switch.on .dot{left:18px;background:var(--green);}
+  .toggle-label{font-size:14px;color:var(--ink);}
+  .start-btn{
+    margin-top:28px;
+    width:100%;
+    padding:14px 18px;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:16.5px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .start-btn:hover{background:#0e1626;}
+  .stat-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+
+  .quiz-shell{
+    display:grid;
+    grid-template-columns:34px 1fr;
+    gap:18px;
+  }
+  .gauge-col{
+    position:relative;
+  }
+  .gauge-track{
+    position:absolute;
+    top:0;bottom:0;left:14px;
+    width:6px;
+    background:var(--paper-2);
+    border-radius:4px;
+    border:1px solid var(--rule);
+  }
+  .gauge-fill{
+    position:absolute;
+    bottom:0;left:14px;
+    width:6px;
+    border-radius:4px;
+    background:linear-gradient(180deg, var(--green), var(--amber));
+    transition:height .3s ease;
+  }
+  .gauge-marks{
+    position:absolute;
+    top:0;bottom:0;left:0;right:0;
+  }
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:10px;
+  }
+  .qcount{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .score-live{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--green);
+  }
+  .section-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--amber);
+    background:var(--amber-soft);
+    padding:4px 9px;
+    border-radius:5px;
+    margin-bottom:14px;
+  }
+  .question-text{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:21px;
+    line-height:1.4;
+    margin:0 0 20px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    text-align:left;
+    padding:13px 14px;
+    border:1px solid var(--rule);
+    border-radius:8px;
+    background:var(--paper-2);
+    cursor:pointer;
+    font-size:14.5px;
+    line-height:1.45;
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .option:hover{border-color:var(--ink-soft);}
+  .option .letter{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:500;
+    font-size:13px;
+    color:var(--ink-soft);
+    flex-shrink:0;
+    width:18px;
+  }
+  .option.correct{
+    background:var(--green-soft);
+    border-color:var(--green);
+  }
+  .option.correct .letter{color:var(--green);}
+  .option.incorrect{
+    background:var(--red-soft);
+    border-color:var(--red);
+  }
+  .option.incorrect .letter{color:var(--red);}
+  .option.dim{opacity:.55;}
+  .option:disabled, .option[disabled]{cursor:default;}
+
+  .explain{
+    margin-top:16px;
+    padding:12px 14px;
+    background:var(--paper-2);
+    border-left:3px solid var(--amber);
+    border-radius:0 6px 6px 0;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    display:none;
+  }
+  .explain.show{display:block;}
+
+  .quiz-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:22px;
+  }
+  .skip-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    background:none;
+    border:none;
+    cursor:pointer;
+    text-decoration:underline;
+  }
+  .next-btn{
+    padding:11px 22px;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:15px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    border-radius:7px;
+    cursor:pointer;
+  }
+  .next-btn:disabled{
+    background:var(--rule);
+    color:var(--ink-soft);
+    cursor:not-allowed;
+  }
+
+  .hidden{display:none !important;}
+
+  .result-hero{
+    text-align:center;
+    padding:34px 20px 20px;
+  }
+  .result-score{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:56px;
+    margin:6px 0 2px;
+  }
+  .result-pct{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color:var(--ink-soft);
+  }
+  .verdict{
+    font-size:15px;
+    color:var(--ink-soft);
+    margin-top:10px;
+  }
+  .breakdown-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 0;
+    border-bottom:1px solid var(--rule);
+    font-size:13.5px;
+  }
+  .breakdown-row:last-child{border-bottom:none;}
+  .bd-name{color:var(--ink);}
+  .bd-bar-wrap{
+    flex:1;
+    margin:0 14px;
+    height:6px;
+    background:var(--paper-2);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .bd-bar{
+    height:100%;
+    background:var(--green);
+  }
+  .bd-frac{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    width:44px;
+    text-align:right;
+  }
+  .review-item{
+    padding:16px 0;
+    border-bottom:1px solid var(--rule);
+  }
+  .review-item:last-child{border-bottom:none;}
+  .review-q{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:15.5px;
+    margin:0 0 8px;
+  }
+  .review-your{
+    font-size:13.5px;
+    color:var(--red);
+    margin:0 0 3px;
+  }
+  .review-correct{
+    font-size:13.5px;
+    color:var(--green);
+    margin:0;
+  }
+  .btn-row{
+    display:flex;
+    gap:10px;
+    margin-top:24px;
+  }
+  .btn-row .next-btn{flex:1;}
+  .btn-secondary{
+    flex:1;
+    padding:11px 18px;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:15px;
+    background:none;
+    color:var(--ink);
+    border:1px solid var(--rule);
+    border-radius:7px;
+    cursor:pointer;
+  }
+  @media (max-width:520px){
+    .quiz-shell{grid-template-columns:1fr;}
+    .gauge-col{display:none;}
+    .question-text{font-size:19px;}
+    .result-score{font-size:44px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">BCH 292 · biochemistry review</p>
+  <h1>Exam drill</h1>
+  <p class="sub">270 questions pulled straight from your five lecture-note sets — kinetics, vitamins, proteins, carbohydrate metabolism, amino acids, nucleic acids and clinical integration.</p>
+
+  <div id="setup-screen" class="card">
+    <p class="stat-line" id="pool-count">270 questions loaded</p>
+
+    <label class="field-label">Topic</label>
+    <select id="topic-select"></select>
+
+    <label class="field-label">How many questions</label>
+    <div class="chips" id="length-chips"></div>
+
+    <div class="toggle-row">
+      <div class="switch on" id="shuffle-toggle"><div class="dot"></div></div>
+      <span class="toggle-label">Shuffle question order</span>
+    </div>
+
+    <button class="start-btn" id="start-btn">Start drill</button>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="quiz-shell">
+      <div class="gauge-col">
+        <div class="gauge-track"></div>
+        <div class="gauge-fill" id="gauge-fill" style="height:0%"></div>
+      </div>
+      <div>
+        <div class="topbar">
+          <span class="qcount" id="qcount">Q001 / 270</span>
+          <span class="score-live" id="score-live">0 correct</span>
+        </div>
+        <div class="card">
+          <span class="section-tag" id="section-tag">Section</span>
+          <p class="question-text" id="question-text">Question text</p>
+          <div class="options" id="options"></div>
+          <div class="explain" id="explain"></div>
+        </div>
+        <div class="quiz-footer">
+          <button class="skip-btn" id="quit-btn">End drill early</button>
+          <button class="next-btn" id="next-btn" disabled>Answer to continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <div class="card result-hero">
+      <p class="eyebrow" style="text-align:center;">Drill complete</p>
+      <p class="result-score" id="result-score">0 / 0</p>
+      <p class="result-pct" id="result-pct">0%</p>
+      <p class="verdict" id="verdict"></p>
+    </div>
+
+    <div class="card">
+      <p class="field-label" style="margin-top:0;">Accuracy by topic</p>
+      <div id="breakdown"></div>
+    </div>
+
+    <div class="card" id="review-card">
+      <p class="field-label" style="margin-top:0;">Missed questions</p>
+      <div id="review-list"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" id="restart-btn">New drill</button>
+      <button class="next-btn" id="retry-missed-btn">Retry missed only</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [{"num": 1, "question": "What does chemical kinetics primarily study?", "options": ["Energy changes in reactions", "Speed/rate of reactions", "Equilibrium constants", "Free energy (ΔG)"], "answerIndex": 1, "explanation": "Kinetics deals with the speed of reactions (reaction rate).", "section": "Kinetics & Energetics"}, {"num": 2, "question": "Which factor does NOT increase reaction rate?", "options": ["Increased temperature", "Increased reactant concentration", "Decreased enzyme activity", "Presence of catalysts"], "answerIndex": 2, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 3, "question": "In Michaelis-Menten kinetics, Vmax represents:", "options": ["Substrate concentration at half velocity", "Maximum reaction velocity when enzyme is saturated", "Affinity of enzyme for substrate", "Activation energy"], "answerIndex": 1, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 4, "question": "Competitive enzyme inhibition is characterized by:", "options": ["Increased Km, unchanged Vmax", "Decreased Km, decreased Vmax", "Unchanged Km, decreased Vmax", "Increased Km, increased Vmax"], "answerIndex": 0, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 5, "question": "Example of irreversible enzyme inhibition:", "options": ["Methotrexate", "Aspirin on COX", "Allopurinol", "Lovastatin"], "answerIndex": 1, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 6, "question": "A negative ΔG indicates:", "options": ["Endergonic reaction", "Exergonic reaction (spontaneous)", "Equilibrium", "Activation energy barrier"], "answerIndex": 1, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 7, "question": "The universal energy currency in cells is:", "options": ["NAD⁺", "ATP", "GTP", "FADH₂"], "answerIndex": 1, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 8, "question": "One glucose molecule yields approximately how many ATP via complete oxidation?", "options": ["2–4", "8–10", "30–32", "100+"], "answerIndex": 2, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 9, "question": "In pharmacokinetics, ADME stands for:", "options": ["Absorption, Distribution, Metabolism, Excretion", "Activation, Denaturation, Michaelis, Energetics", "Affinity, Delta G, Metabolism, Equilibrium", "Allosteric, Denaturation, Membrane, Enzyme"], "answerIndex": 0, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 10, "question": "Warburg Effect in cancer refers to:", "options": ["Preference for oxidative phosphorylation", "Increased reliance on glycolysis even in oxygen", "Defective ATP synthase", "Reduced enzyme saturation"], "answerIndex": 1, "explanation": "", "section": "Kinetics & Energetics"}, {"num": 21, "question": "Fat-soluble vitamins are:", "options": ["B-complex and C", "A, D, E, K", "B1, B2, B3, B6", "Only Vitamin C"], "answerIndex": 1, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 22, "question": "Night blindness and xerophthalmia are caused by deficiency of:", "options": ["Vitamin D", "Vitamin A", "Vitamin C", "Vitamin B1"], "answerIndex": 1, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 23, "question": "Rickets in children and osteomalacia in adults are due to deficiency of:", "options": ["Vitamin A", "Vitamin D", "Vitamin E", "Vitamin K"], "answerIndex": 1, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 24, "question": "Scurvy is caused by deficiency of:", "options": ["Vitamin C", "Niacin", "Thiamine", "Folate"], "answerIndex": 0, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 25, "question": "Beriberi is associated with deficiency of:", "options": ["Vitamin B1 (Thiamine)", "Vitamin B3", "Vitamin B12", "Biotin"], "answerIndex": 0, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 26, "question": "Pellagra (3 Ds: Dermatitis, Diarrhoea, Dementia) is due to:", "options": ["Niacin (B3) deficiency", "Riboflavin deficiency", "Pyridoxine deficiency", "Cobalamin deficiency"], "answerIndex": 0, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 27, "question": "Megaloblastic anaemia can result from deficiency of:", "options": ["Folate and/or Vitamin B12", "Vitamin A", "Vitamin E", "Vitamin K"], "answerIndex": 0, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 28, "question": "Vitamin K is essential for:", "options": ["Blood clotting (γ-carboxylation)", "Vision", "Antioxidant protection", "Collagen synthesis"], "answerIndex": 0, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 29, "question": "Which vitamin is teratogenic in high doses during pregnancy?", "options": ["Vitamin C", "Vitamin A (retinol)", "Vitamin D", "Vitamin E"], "answerIndex": 1, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 30, "question": "High-dose supplementation recommended in Nigeria for postpartum mothers:", "options": ["Vitamin A (200,000 IU)", "Vitamin C only", "Vitamin B6", "Vitamin E"], "answerIndex": 0, "explanation": "", "section": "Vitamins & Deficiency Diseases"}, {"num": 41, "question": "Atwater factor for fat is:", "options": ["4 kcal/g", "9 kcal/g", "7 kcal/g", "17 kJ/g only"], "answerIndex": 1, "explanation": "", "section": "Diet, Energy & Malnutrition"}, {"num": 42, "question": "Protein-energy malnutrition with oedema is:", "options": ["Marasmus", "Kwashiorkor", "Obesity", "Stunting"], "answerIndex": 1, "explanation": "", "section": "Diet, Energy & Malnutrition"}, {"num": 43, "question": "MUAC < 11.5 cm in children 6–59 months indicates:", "options": ["Normal", "Moderate Acute Malnutrition", "Severe Acute Malnutrition (SAM)", "Overweight"], "answerIndex": 2, "explanation": "", "section": "Diet, Energy & Malnutrition"}, {"num": 44, "question": "BMR is best described as:", "options": ["Energy expenditure during activity", "Minimum energy for vital functions at rest", "Total daily energy expenditure", "Energy from alcohol"], "answerIndex": 1, "explanation": "", "section": "Diet, Energy & Malnutrition"}, {"num": 45, "question": "Acceptable Macronutrient Distribution Range (AMDR) for carbohydrates:", "options": ["10–35%", "20–35%", "45–65%", "70–80%"], "answerIndex": 2, "explanation": "", "section": "Diet, Energy & Malnutrition"}, {"num": 56, "question": "Number of standard amino acids in proteins:", "options": ["10", "20", "21", "300"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 57, "question": "Essential amino acids must be obtained from:", "options": ["Body synthesis", "Diet", "Gut bacteria only", "Fat metabolism"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 58, "question": "Primary structure of protein refers to:", "options": ["α-helix and β-sheet", "Amino acid sequence", "3D folding", "Subunit arrangement"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 59, "question": "Quaternary structure is present in:", "options": ["Myoglobin", "Haemoglobin (multiple subunits)", "All fibrous proteins", "Single chain only"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 60, "question": "Enzymes are mostly:", "options": ["Carbohydrates", "Proteins", "Lipids", "Nucleic acids"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 61, "question": "Zymogen of pepsin is:", "options": ["Trypsinogen", "Pepsinogen", "Prothrombin", "Chymotrypsinogen"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 62, "question": "Coenzyme derived from Vitamin B1 (Thiamine):", "options": ["NAD⁺", "TPP", "PLP", "FAD"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 63, "question": "Lock and Key model was proposed by:", "options": ["Koshland", "Michaelis-Menten", "Emil Fischer", "Berzelius"], "answerIndex": 2, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 64, "question": "Km in Michaelis-Menten kinetics indicates:", "options": ["Maximum velocity", "Enzyme-substrate affinity (lower Km = higher affinity)", "Activation energy", "Turnover number"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 65, "question": "LDH1 (HHHH) is elevated in:", "options": ["Liver disease", "Myocardial infarction", "Muscle injury", "Lung infarction"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 66, "question": "AST and ALT are important markers for:", "options": ["Heart only", "Liver damage", "Pancreas", "Prostate"], "answerIndex": 1, "explanation": "", "section": "Proteins & Enzyme Chemistry"}, {"num": 81, "question": "Major product of anaerobic glycolysis:", "options": ["Acetyl-CoA", "Lactate", "Citrate", "Oxaloacetate"], "answerIndex": 1, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 82, "question": "Irreversible steps in glycolysis are catalyzed by:", "options": ["Hexokinase, PFK-1, Pyruvate kinase", "All isomerases", "Only enolase", "Dehydrogenases only"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 83, "question": "Net ATP from anaerobic glycolysis per glucose:", "options": ["2", "8", "30", "38"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 84, "question": "Pyruvate dehydrogenase complex requires all EXCEPT:", "options": ["TPP (B1)", "NAD⁺ (B3)", "Vitamin C", "CoA (B5)"], "answerIndex": 2, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 85, "question": "Citric Acid Cycle (TCA) occurs in:", "options": ["Cytosol", "Mitochondrial matrix", "Nucleus", "Lysosomes"], "answerIndex": 1, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 86, "question": "Number of ATP per acetyl-CoA in TCA cycle (approximate):", "options": ["2", "12", "3", "38"], "answerIndex": 1, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 87, "question": "Key regulatory enzyme in glycolysis:", "options": ["Citrate synthase", "Phosphofructokinase-1 (PFK-1)", "Aconitase", "Fumarase"], "answerIndex": 1, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 88, "question": "Lactose intolerance is due to deficiency of:", "options": ["Amylase", "Lactase", "Sucrase", "Maltase"], "answerIndex": 1, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 89, "question": "Gluconeogenesis primarily occurs in:", "options": ["Brain", "Liver and kidney", "Muscle", "RBCs"], "answerIndex": 1, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 90, "question": "End product of glycolysis under aerobic conditions that enters mitochondria:", "options": ["Lactate", "Pyruvate", "Glucose-6-P", "Fructose-1,6-BP"], "answerIndex": 1, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 91, "question": "Thiamine deficiency affects which pathway most directly?", "options": ["Glycolysis (pyruvate dehydrogenase)", "TCA only", "Fat synthesis", "Vitamin C regeneration"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 92, "question": "Which vitamin is required for collagen synthesis?", "options": ["Vitamin C", "Vitamin D", "Vitamin K", "Vitamin E"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 93, "question": "Feedback inhibition example:", "options": ["Heme inhibits ALA synthase", "Glucose inhibits hexokinase", "Both", "Neither"], "answerIndex": 2, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 94, "question": "Major energy source in starvation (prolonged):", "options": ["Ketone bodies", "Glycogen only", "Amino acids immediately", "Glucose exclusively"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 95, "question": "Hypervitaminosis A causes:", "options": ["Teratogenicity and hepatotoxicity", "Rickets", "Scurvy", "Bleeding"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 96, "question": "Clinical use of troponin kinetics:", "options": ["Diagnosing and timing myocardial infarction", "Liver function only", "Anaemia", "Rickets"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 97, "question": "G6PD deficiency predisposes to:", "options": ["Haemolytic anaemia on oxidant stress", "Night blindness", "Pellagra", "Beriberi"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 98, "question": "AMDR for protein:", "options": ["10–35% of energy", "45–65%", "20–35%", "<10%"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 99, "question": "Allosteric enzymes are regulated by:", "options": ["Binding at site other than active site", "Only competitive inhibitors", "Irreversible denaturation", "Substrate only"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 100, "question": "In sepsis/shock, major cellular problem is:", "options": ["ATP depletion", "Excess glycogen", "Vitamin A excess", "Protein over-synthesis"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism"}, {"num": 101, "question": "Non-competitive inhibition affects:", "options": ["Only Km", "Only Vmax (decreases it)", "Both Km and Vmax increase", "Neither"], "answerIndex": 1, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 102, "question": "In enzyme kinetics, a low Km value means:", "options": ["Low affinity", "High affinity for substrate", "Enzyme is saturated", "No inhibition possible"], "answerIndex": 1, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 103, "question": "Example of a prodrug:", "options": ["Aspirin", "Codeine (converted to morphine)", "Paracetamol", "Methotrexate"], "answerIndex": 1, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 104, "question": "In paracetamol overdose, the toxic metabolite is:", "options": ["NAPQI (due to saturated metabolism)", "Acetyl-CoA", "Lactate", "Oxaloacetate"], "answerIndex": 0, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 105, "question": "Cyanide poisoning is rapidly fatal because it:", "options": ["Inhibits cytochrome c oxidase → blocks ATP production", "Increases glycolysis", "Activates PFK-1", "Raises ΔG"], "answerIndex": 0, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 106, "question": "Na⁺/K⁺ ATPase pump uses how many ATP per cycle?", "options": ["1", "2", "3", "4"], "answerIndex": 0, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 107, "question": "Half-life of a drug is used to determine:", "options": ["Dosing interval and time to steady state", "Absorption only", "Protein binding", "Colour of tablet"], "answerIndex": 0, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 108, "question": "In liver cirrhosis, drug metabolism is:", "options": ["Accelerated", "Reduced → risk of toxicity", "Unaffected", "Only excretion affected"], "answerIndex": 1, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 109, "question": "Gibbs free energy (ΔG) coupling explains:", "options": ["How endergonic reactions are driven by exergonic ones (e.g., ATP)", "Only kinetics", "Enzyme saturation", "Denaturation"], "answerIndex": 0, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 110, "question": "In septic shock, organ failure is mainly due to:", "options": ["ATP depletion", "Excess vitamins", "High Km enzymes", "Protein denaturation only"], "answerIndex": 0, "explanation": "", "section": "Kinetics, Energetics & Clinical Links"}, {"num": 121, "question": "Vitamin D active form is:", "options": ["Retinol", "Calcitriol (1,25-dihydroxycholecalciferol)", "Ascorbic acid", "Tocopherol"], "answerIndex": 1, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 122, "question": "Vitamin E functions mainly as:", "options": ["Antioxidant protecting cell membranes", "Coagulation factor", "Vision pigment", "One-carbon carrier"], "answerIndex": 0, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 123, "question": "Which B-vitamin is required for transamination reactions?", "options": ["B1", "B6 (PLP)", "B3", "B12"], "answerIndex": 1, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 124, "question": "Pernicious anaemia is due to:", "options": ["Lack of intrinsic factor → B12 deficiency", "Folate only", "Iron", "Vitamin K"], "answerIndex": 0, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 125, "question": "Vitamin C enhances absorption of:", "options": ["Non-haem iron", "Calcium only", "Vitamin D", "Lipids"], "answerIndex": 0, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 126, "question": "High-risk group for xerophthalmia in Nigeria:", "options": ["Children <5 years in North", "Urban adults", "Pregnant women only", "Elderly men"], "answerIndex": 0, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 127, "question": "Recommended folic acid supplementation before conception:", "options": ["400 µg/day", "10,000 IU", "1 mg iron only", "200,000 IU Vitamin A"], "answerIndex": 0, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 128, "question": "Biotin deficiency is associated with:", "options": ["Raw egg consumption (avidin)", "Polished rice", "Maize diet", "Sunlight lack"], "answerIndex": 0, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 129, "question": "Vitamin K synthesized by:", "options": ["Intestinal bacteria (K2)", "Liver only", "Skin", "Kidney"], "answerIndex": 0, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 130, "question": "Hypervitaminosis D causes:", "options": ["Hypercalcaemia and renal calcification", "Night blindness", "Bleeding", "Neuropathy"], "answerIndex": 0, "explanation": "", "section": "Vitamins - Detailed & Supplementation"}, {"num": 141, "question": "Zwitterion form of amino acid occurs at:", "options": ["Isoelectric pH (pI)", "Very low pH", "Very high pH", "Denaturation"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 142, "question": "Disulfide bonds stabilize:", "options": ["Primary and tertiary structure", "Only secondary", "Quaternary only", "None"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 143, "question": "Histidine is important buffer because its side chain pKa is close to:", "options": ["2", "7.4 (physiological pH)", "10", "12"], "answerIndex": 1, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 144, "question": "Conjugated protein with heme:", "options": ["Haemoglobin (chromoprotein)", "Albumin", "Keratin", "Casein"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 145, "question": "Denaturation does NOT break:", "options": ["Peptide bonds", "Hydrogen bonds", "Hydrophobic interactions", "Disulfide (sometimes reversible)"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 146, "question": "Allosteric regulation involves binding at:", "options": ["Site other than active site", "Active site only", "Competitive site", "Irreversible site"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 147, "question": "CK-MB isoenzyme is marker for:", "options": ["Myocardial infarction (earliest)", "Liver", "Pancreas", "Bone"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 148, "question": "Acidic amino acids:", "options": ["Aspartic acid and Glutamic acid", "Lysine and Arginine", "Glycine and Alanine", "Serine and Threonine"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 149, "question": "Post-translational modification requiring Vitamin K:", "options": ["γ-carboxylation of clotting factors", "Hydroxylation of proline", "Disulfide formation", "Phosphorylation"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 150, "question": "Feedback inhibition in heme synthesis:", "options": ["Heme inhibits ALA synthase", "Glucose inhibits PFK", "Both examples of regulation", "Neither"], "answerIndex": 0, "explanation": "", "section": "Proteins, Amino Acids & Enzyme Chemistry"}, {"num": 161, "question": "First irreversible step in glycolysis:", "options": ["Glucose → Glucose-6-P (Hexokinase/Glucokinase)", "GAP → 1,3-BPG", "PEP → Pyruvate", "Fructose-6-P → Fructose-1,6-BP (main regulatory)"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 162, "question": "Enzyme inhibited by fluoride:", "options": ["Enolase", "Hexokinase", "LDH", "PDH"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 163, "question": "In erythrocytes, glycolysis ends in:", "options": ["Lactate (even aerobically)", "Acetyl-CoA", "Citrate", "Glycogen"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 164, "question": "Amphibolic nature of TCA cycle means:", "options": ["Both catabolic and anabolic roles", "Only energy production", "Only in cytosol", "Anaerobic only"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 165, "question": "Malate-aspartate shuttle yields how many ATP per cytosolic NADH?", "options": ["2", "3", "1", "5"], "answerIndex": 1, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 166, "question": "Key product of pentose phosphate pathway:", "options": ["NADPH and ribose-5-P", "ATP only", "Lactate", "Ketones"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 167, "question": "Regulation of PFK-1: Activated by", "options": ["AMP and Fructose-2,6-BP", "ATP and Citrate", "High NADH", "Acetyl-CoA"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 168, "question": "In diabetes or starvation, gluconeogenesis uses:", "options": ["Lactate, glycerol, amino acids", "Glucose only", "Fatty acids directly", "Ketones"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 169, "question": "Glycogenolysis is stimulated by:", "options": ["Glucagon and epinephrine", "Insulin", "High glucose", "Vitamin C"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 170, "question": "Cori cycle recycles:", "options": ["Lactate from muscle to glucose in liver", "Acetyl-CoA", "Ketones", "Amino acids"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 171, "question": "In kwashiorkor, hallmark sign is:", "options": ["Pitting oedema (low albumin)", "Severe wasting without oedema", "Night blindness", "Bow legs"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 172, "question": "Nursing intervention for SAM:", "options": ["Ready-to-Use Therapeutic Food (RUTF)", "High-dose Vitamin A only", "Polished rice diet", "No supplementation"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 173, "question": "Troponin rise in MI follows predictable kinetics:", "options": ["Rises 3–6 hrs, peaks 12–24 hrs", "Immediate peak", "Lasts only 24 hrs", "No change"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 174, "question": "G6PD deficiency common in:", "options": ["Sub-Saharan Africa (protects somewhat against malaria)", "Only Europe", "High Vitamin D areas", "Maize eaters"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 175, "question": "Atwater factor for carbohydrates and protein:", "options": ["4 kcal/g each", "9 kcal/g", "7 kcal/g", "2 kcal/g"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 176, "question": "BMR calculation uses:", "options": ["Harris-Benedict equation", "Only weight", "Only height", "MUAC only"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 177, "question": "PET scan in cancer exploits:", "options": ["High glucose uptake (Warburg)", "Low ATP", "Vitamin deficiency", "Enzyme denaturation"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 178, "question": "Wernicke-Korsakoff syndrome is linked to:", "options": ["Thiamine deficiency in alcoholics", "Niacin", "Vitamin A", "Vitamin K"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 179, "question": "Statins inhibit:", "options": ["HMG-CoA reductase (competitive)", "COX", "Reverse transcriptase", "Lactase"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 180, "question": "Proton pump inhibitors (e.g., omeprazole) irreversibly inhibit:", "options": ["H⁺/K⁺-ATPase in stomach", "DNA synthesis", "Glycolysis", "TCA cycle"], "answerIndex": 0, "explanation": "", "section": "Carbohydrate Metabolism - Detailed"}, {"num": 181, "question": "Casal's necklace is seen in:", "options": ["Pellagra", "Scurvy", "Rickets", "Beriberi"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 182, "question": "Flag sign hair and moon face:", "options": ["Kwashiorkor", "Marasmus", "Obesity", "Xerophthalmia"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 183, "question": "Vitamin B12 absorption requires:", "options": ["Intrinsic factor from stomach", "Bile salts only", "Pancreatic enzymes", "Sunlight"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 184, "question": "Oxidative decarboxylation in TCA and PDH requires:", "options": ["Thiamine (TPP)", "Vitamin C", "Vitamin E", "Vitamin K"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 185, "question": "Lineweaver-Burk plot is used to:", "options": ["Determine type of inhibition", "Measure BMR", "Calculate RDA", "Assess MUAC"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 186, "question": "Hydrophobic interactions are important in:", "options": ["Tertiary structure", "Primary only", "Peptide bond formation", "Zwitterion"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 187, "question": "Riboflavin (B2) deficiency causes:", "options": ["Cheilosis and glossitis", "Dermatitis only", "Bleeding gums", "Bow legs"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 188, "question": "In prolonged starvation, brain uses:", "options": ["Ketone bodies", "Glucose exclusively", "Fatty acids directly", "Amino acids"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 189, "question": "Enzyme elevated in pancreatitis:", "options": ["Amylase and Lipase", "Troponin", "ALT only", "ALP"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 190, "question": "Acceptable BMI range:", "options": ["18.5–24.9", "<18.5", "25–29.9", "≥30"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 191, "question": "γ-carboxylation requires:", "options": ["Vitamin K", "Vitamin C", "Vitamin D", "Biotin"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 192, "question": "GLUT transporters are involved in:", "options": ["Glucose uptake (e.g., GLUT2, GLUT4)", "Amino acid only", "Lipid absorption", "Vitamin K"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 193, "question": "Sickle cell disease affects:", "options": ["Primary structure (single amino acid change)", "Only quaternary", "Cofactors", "Kinetics only"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 194, "question": "High-dose nicotinic acid (B3) is used to:", "options": ["Lower LDL cholesterol", "Treat scurvy", "Prevent rickets", "Stop bleeding"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 195, "question": "In ICU patients, energy expenditure is often:", "options": ["Increased (hypermetabolism)", "Decreased", "Same as BMR", "Only from fat"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 196, "question": "Phenylketonuria (PKU) is due to deficiency of:", "options": ["Phenylalanine hydroxylase", "Lactase", "G6PD", "Transketolase"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 197, "question": "Main source of Vitamin A in Nigerian diet:", "options": ["Red palm oil", "Polished rice", "Maize", "Sugarcane"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 198, "question": "Irreversible inhibitors include:", "options": ["Penicillin and Aspirin (suicide inhibitors)", "All competitive", "Only allosteric", "None in medicine"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 199, "question": "Total Energy Expenditure (TEE) =", "options": ["BMR × Physical Activity Level (PAL)", "Only Atwater factors", "Weight only", "Height × age"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 200, "question": "Core principle linking all topics:", "options": ["Enzymes (kinetics) and ATP (energetics) underpin metabolism, nutrition, and drug action in clinical practice", "Only vitamins matter", "Only proteins", "Only carbohydrates"], "answerIndex": 0, "explanation": "", "section": "Integrated & Nursing Applications"}, {"num": 201, "question": "Endopeptidases include:", "options": ["Pepsin, trypsin, chymotrypsin", "Only carboxypeptidases", "Aminopeptidases only", "Dipeptidases"], "answerIndex": 0, "explanation": "", "section": "Protein Digestion, Synthesis & Degradation"}, {"num": 202, "question": "The process of copying DNA to mRNA is called:", "options": ["Translation", "Transcription", "Replication", "Post-translation"], "answerIndex": 1, "explanation": "", "section": "Protein Digestion, Synthesis & Degradation"}, {"num": 203, "question": "Start codon in translation:", "options": ["UAA", "AUG (codes for methionine)", "UGA", "CCC"], "answerIndex": 1, "explanation": "", "section": "Protein Digestion, Synthesis & Degradation"}, {"num": 204, "question": "Stop codons are:", "options": ["UAA, UAG, UGA", "AUG only", "AAA, GGG", "UUU"], "answerIndex": 0, "explanation": "", "section": "Protein Digestion, Synthesis & Degradation"}, {"num": 205, "question": "Ubiquitin-Proteasome System (UPS) is mainly for:", "options": ["Degradation of intracellular proteins", "Extracellular proteins only", "Glycogen breakdown", "Lipid digestion"], "answerIndex": 0, "explanation": "", "section": "Protein Digestion, Synthesis & Degradation"}, {"num": 206, "question": "Chaperone proteins assist in:", "options": ["Protein folding (post-translational)", "Transcription only", "DNA replication", "Urea synthesis"], "answerIndex": 0, "explanation": "", "section": "Protein Digestion, Synthesis & Degradation"}, {"num": 207, "question": "Autophagy is important during:", "options": ["Nutrient deprivation (starvation)", "Fed state only", "High insulin", "Protein synthesis only"], "answerIndex": 0, "explanation": "", "section": "Protein Digestion, Synthesis & Degradation"}, {"num": 221, "question": "Essential amino acids:", "options": ["Cannot be synthesized; must come from diet", "Synthesized in liver only", "Only non-polar", "All glucogenic"], "answerIndex": 0, "explanation": "", "section": "Amino Acid Metabolism & Urea Cycle"}, {"num": 222, "question": "Urea cycle primarily occurs in:", "options": ["Liver", "Kidney only", "Muscle", "Brain"], "answerIndex": 0, "explanation": "", "section": "Amino Acid Metabolism & Urea Cycle"}, {"num": 223, "question": "Key enzyme in urea cycle activated by N-acetylglutamate:", "options": ["Carbamoyl phosphate synthetase I (CPS-I)", "Arginase", "Transaminase", "Dehydrogenase"], "answerIndex": 0, "explanation": "", "section": "Amino Acid Metabolism & Urea Cycle"}, {"num": 224, "question": "Hyperammonemia is a feature of:", "options": ["Urea cycle disorders", "PKU only", "Gout", "Scurvy"], "answerIndex": 0, "explanation": "", "section": "Amino Acid Metabolism & Urea Cycle"}, {"num": 225, "question": "Phenylketonuria (PKU) is due to deficiency of:", "options": ["Phenylalanine hydroxylase", "Tyrosinase", "HGPRT", "CPS-II"], "answerIndex": 0, "explanation": "", "section": "Amino Acid Metabolism & Urea Cycle"}, {"num": 226, "question": "Maple Syrup Urine Disease affects:", "options": ["Branched-chain amino acids (leucine, isoleucine, valine)", "Phenylalanine only", "Urea cycle", "Purines"], "answerIndex": 0, "explanation": "", "section": "Amino Acid Metabolism & Urea Cycle"}, {"num": 227, "question": "Treatment of classic PKU:", "options": ["Low-phenylalanine diet", "High-protein diet", "Vitamin C supplements", "Alcohol abstinence"], "answerIndex": 0, "explanation": "", "section": "Amino Acid Metabolism & Urea Cycle"}, {"num": 246, "question": "End product of purine degradation in humans:", "options": ["Uric acid", "Urea", "Ammonia", "Beta-alanine"], "answerIndex": 0, "explanation": "", "section": "Nucleic Acid Metabolism"}, {"num": 247, "question": "Lesch-Nyhan syndrome is due to deficiency of:", "options": ["HGPRT", "Phenylalanine hydroxylase", "Ornithine transcarbamoylase", "Thymidylate synthase"], "answerIndex": 0, "explanation": "", "section": "Nucleic Acid Metabolism"}, {"num": 248, "question": "Gout is caused by:", "options": ["Hyperuricemia", "Hypouricemia", "High urea", "Low ammonia"], "answerIndex": 0, "explanation": "", "section": "Nucleic Acid Metabolism"}, {"num": 249, "question": "Orotic aciduria results from defect in:", "options": ["UMP synthase", "HGPRT", "CPS-I", "Xanthine oxidase"], "answerIndex": 0, "explanation": "", "section": "Nucleic Acid Metabolism"}, {"num": 250, "question": "Salvage pathway enzyme for purines:", "options": ["HGPRT and APRT", "Only CPS-II", "Thymidylate synthase", "RNA polymerase"], "answerIndex": 0, "explanation": "", "section": "Nucleic Acid Metabolism"}, {"num": 266, "question": "Macrovesicular steatosis is characteristic of:", "options": ["Both NAFLD and ALD", "Only microvesicular", "Glycogen storage", "Protein synthesis"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 267, "question": "Mallory-Denk bodies are seen in:", "options": ["Alcoholic hepatitis", "Simple steatosis only", "PKU", "Gout"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 268, "question": "In the fed state, dominant hormone is:", "options": ["Insulin", "Glucagon", "Cortisol", "Epinephrine"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 269, "question": "In starvation, the brain adapts to use:", "options": ["Ketone bodies", "Glucose only", "Amino acids exclusively", "Uric acid"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 270, "question": "Key regulator inhibiting glycolysis and promoting gluconeogenesis:", "options": ["Glucagon", "Insulin", "High ATP only", "Vitamin C"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 271, "question": "Transcription occurs in the:", "options": ["Nucleus (eukaryotes)", "Cytosol only", "Mitochondria only", "Lysosomes"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 272, "question": "Post-translational modification requiring Vitamin K:", "options": ["γ-carboxylation", "Glycosylation", "Phosphorylation", "Hydroxylation of proline (Vitamin C)"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 273, "question": "mRNA is read in the:", "options": ["5' → 3' direction during translation", "3' → 5' only", "Random", "Bidirectional"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 274, "question": "In alcoholic liver disease, primary treatment:", "options": ["Complete alcohol abstinence", "High-dose Vitamin A", "Low-protein diet only", "Insulin only"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 275, "question": "N-acetylglutamate activates:", "options": ["CPS-I in urea cycle", "PFK-1", "Hexokinase", "RNA polymerase"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 276, "question": "Hartnup disease affects transport of:", "options": ["Tryptophan (neutral amino acids) → pellagra-like symptoms", "Phenylalanine", "Cystine", "Uric acid"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 277, "question": "Ribonucleotide reductase is essential for:", "options": ["DNA synthesis (converts NDPs to dNDPs)", "RNA only", "Protein degradation", "Urea cycle"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 278, "question": "In integration of metabolism, liver is central for:", "options": ["Gluconeogenesis, urea synthesis, ketogenesis", "Only contraction", "Vision", "Clotting factors only"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 279, "question": "Alkaptonuria causes:", "options": ["Dark urine (homogentisate) and ochronosis", "Maple syrup odour", "Mousy odour", "Hyperammonemia"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 280, "question": "Thymidylate synthase requires:", "options": ["Tetrahydrofolate derivative", "Vitamin B12 only", "Biotin", "TPP"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 281, "question": "In fasting state, glucagon promotes:", "options": ["Glycogenolysis and gluconeogenesis", "Glycogenesis", "Lipogenesis", "Protein synthesis"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 282, "question": "Genetic defect in cystathionine beta-synthase causes:", "options": ["Homocystinuria", "PKU", "Albinism", "Orotic aciduria"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 283, "question": "Energy cost of urea cycle per urea:", "options": ["4 ATP equivalents", "2 ATP", "12 ATP", "None"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 284, "question": "Chaperone-mediated autophagy is:", "options": ["Selective transport of proteins to lysosomes", "Non-selective only", "Proteasomal", "Transcriptional"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 285, "question": "In NAFLD, modest weight loss of 7–10% improves:", "options": ["NASH histology", "Only steatosis", "Uric acid levels", "Amino acid transport"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 286, "question": "Purine de novo synthesis starts with:", "options": ["PRPP", "Orotic acid", "Carbamoyl phosphate", "Urea"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 287, "question": "Cortisol promotes:", "options": ["Gluconeogenesis and protein catabolism", "Glucose uptake", "Glycogenesis", "Ketolysis"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 288, "question": "Dihydropyrimidine dehydrogenase deficiency causes toxicity with:", "options": ["5-Fluorouracil chemotherapy", "Allopurinol", "Methotrexate", "Aspirin"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 289, "question": "In translation, peptide bond formation is catalyzed by:", "options": ["Peptidyl transferase (ribosomal RNA)", "RNA polymerase", "Ubiquitin ligase", "CPS-I"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 290, "question": "Branched-chain ketoacid dehydrogenase defect:", "options": ["Maple Syrup Urine Disease", "Tyrosinemia", "Cystinuria", "Gout"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 291, "question": "Salvage pathways are important in:", "options": ["Liver exclusively", "Tissues with high turnover like RBCs and brain", "Liver only", "Adipose tissue"], "answerIndex": 1, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 292, "question": "Microvesicular steatosis is associated with:", "options": ["Acute fatty liver of pregnancy, certain drugs", "Chronic alcohol only", "Obesity only", "Protein deficiency"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 293, "question": "Feedback inhibition in nucleotide synthesis:", "options": ["High nucleotides inhibit early steps", "Low ATP only", "High ammonia", "Vitamin deficiency"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 294, "question": "In protein degradation, E3 ligases provide:", "options": ["Substrate specificity", "Only activation", "Energy", "Folding"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 295, "question": "Tyrosine is synthesized from:", "options": ["Phenylalanine (phenylalanine hydroxylase)", "Alanine", "Glycine", "Tryptophan"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 296, "question": "Integration in exercise:", "options": ["Increased glycogenolysis and lipolysis", "Only glycogenesis", "Protein sparing completely", "Urea inhibition"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 297, "question": "Ochronosis occurs in:", "options": ["Alkaptonuria", "PKU", "Hartnup", "Lesch-Nyhan"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 298, "question": "Major site of urea synthesis:", "options": ["Liver mitochondria + cytosol", "Kidney only", "Muscle", "Intestine"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 299, "question": "Post-absorptive (fasting) state dominant hormone:", "options": ["Glucagon", "Insulin", "High cortisol only", "Epinephrine exclusively"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 300, "question": "Overall theme of BCH 292:", "options": ["Interconnected pathways of protein, nucleic acid, amino acid metabolism, their regulation, disorders, and integration with energetics/nutrition for clinical practice", "Isolated vitamin deficiencies only", "Carbohydrate pathways alone", "Enzyme kinetics without clinical links"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 310, "question": "During protein digestion in the small intestine, the primary endopeptidases secreted by the pancreas are:", "options": ["Trypsin, chymotrypsin, and elastase", "Pepsin and aminopeptidases", "Carboxypeptidases only", "Dipeptidases"], "answerIndex": 0, "explanation": "", "section": "Fatty Liver & Integration of Metabolism"}, {"num": 311, "question": "The process by which genetic information in DNA is copied into mRNA is termed:", "options": ["Transcription", "Translation", "Replication", "Reverse transcription"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 312, "question": "The start codon in prokaryotic and eukaryotic translation codes for:", "options": ["Methionine (AUG)", "Glycine", "Stop signal", "Tryptophan"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 313, "question": "In the ubiquitin-proteasome pathway, the E3 ligase is responsible for:", "options": ["Substrate specificity in polyubiquitination", "Activation of ubiquitin (E1)", "Transfer to E2 only", "Proteasomal degradation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 314, "question": "Post-translational modification involving addition of carbohydrate moieties to proteins is called:", "options": ["Glycosylation", "Phosphorylation", "Acetylation", "Ubiquitination"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 315, "question": "The urea cycle enzyme carbamoyl phosphate synthetase I (CPS-I) is allosterically activated by:", "options": ["N-acetylglutamate (NAG)", "AMP", "Citrate", "Fructose-2,6-bisphosphate"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 316, "question": "Phenylketonuria (classic form) results from deficiency of:", "options": ["Phenylalanine hydroxylase", "Tyrosinase", "Homogentisate oxidase", "Branched-chain ketoacid dehydrogenase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 317, "question": "In purine de novo biosynthesis, the first committed step involves:", "options": ["Glutamine + PRPP → 5-Phosphoribosylamine", "Orotic acid formation", "Carbamoyl phosphate (CPS-II)", "UMP synthesis"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 318, "question": "The end product of purine catabolism in humans is:", "options": ["Uric acid", "Urea", "β-Alanine", "Ammonia"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 319, "question": "Maple Syrup Urine Disease is caused by deficiency in the metabolism of:", "options": ["Branched-chain amino acids (leucine, isoleucine, valine)", "Phenylalanine", "Methionine", "Tryptophan"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 320, "question": "In the fed (absorptive) state, insulin promotes all the following EXCEPT:", "options": ["Glycogenolysis", "Glycogenesis", "Lipogenesis", "Protein synthesis"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 321, "question": "The salvage pathway enzyme deficient in Lesch-Nyhan syndrome is:", "options": ["HGPRT", "APRT", "Xanthine oxidase", "Thymidylate synthase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 322, "question": "During translation elongation, the peptide bond is formed by:", "options": ["Peptidyl transferase activity of the large ribosomal subunit (ribozyme)", "Aminoacyl-tRNA synthetase", "RNA polymerase II", "Ubiquitin ligase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 323, "question": "Alkaptonuria results from deficiency of:", "options": ["Homogentisate oxidase", "Phenylalanine hydroxylase", "Fumarylacetoacetate hydrolase", "Cystathionine beta-synthase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 324, "question": "In prolonged starvation, the brain adapts to utilize:", "options": ["Ketone bodies", "Glucose exclusively", "Free fatty acids directly", "Amino acids as primary fuel"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 325, "question": "Orotic aciduria is caused by deficiency of:", "options": ["UMP synthase (orotate phosphoribosyltransferase + orotidine decarboxylase)", "HGPRT", "CPS-I", "Arginase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 326, "question": "The carbon skeletons of purely ketogenic amino acids are:", "options": ["Leucine and Lysine", "Alanine and Serine", "Aspartate and Glutamate", "Valine and Isoleucine"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 327, "question": "In the integration of metabolism, the liver plays a central role in:", "options": ["Gluconeogenesis, ketogenesis, and urea synthesis", "Muscle contraction", "Vision pigment regeneration", "Clotting factor activation only"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 328, "question": "Chaperone-mediated autophagy is a selective process involving:", "options": ["Direct transport of cytosolic proteins with KFERQ motif into lysosomes", "Non-selective bulk degradation", "Proteasomal pathway", "Ubiquitin-independent degradation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 329, "question": "The enzyme ribonucleotide reductase is essential for:", "options": ["Conversion of ribonucleotides to deoxyribonucleotides for DNA synthesis", "RNA transcription", "Protein translation", "Urea cycle"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 330, "question": "In the fasting state, glucagon primarily stimulates:", "options": ["Glycogenolysis and gluconeogenesis", "Lipogenesis", "Glycogenesis", "Fatty acid synthesis"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 331, "question": "Hartnup disease leads to pellagra-like symptoms due to impaired absorption of:", "options": ["Tryptophan (leading to niacin deficiency)", "Phenylalanine", "Cystine", "Arginine"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 332, "question": "γ-Carboxylation of glutamate residues in clotting factors requires:", "options": ["Vitamin K", "Vitamin C", "Tetrahydrofolate", "Biotin"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 333, "question": "In amino acid catabolism, the major route for removal of α-amino groups is:", "options": ["Transamination followed by oxidative deamination", "Direct deamination only", "Urea excretion without processing", "Excretion as free ammonia"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 334, "question": "Macrovesicular steatosis is the predominant histological feature in:", "options": ["Both NAFLD and alcoholic fatty liver", "Microvesicular steatosis only", "Acute fatty liver of pregnancy exclusively", "Glycogen storage disease"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 335, "question": "The Cori cycle recycles lactate produced in muscle back to:", "options": ["Glucose in the liver via gluconeogenesis", "Acetyl-CoA", "Ketone bodies", "Uric acid"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 336, "question": "Deficiency of fumarylacetoacetate hydrolase causes:", "options": ["Tyrosinemia Type I", "Alkaptonuria", "PKU", "MSUD"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 337, "question": "PRPP (5-phosphoribosyl-1-pyrophosphate) is a key precursor in:", "options": ["Both de novo purine and pyrimidine biosynthesis", "Glycolysis only", "β-oxidation", "Protein degradation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 338, "question": "During protein synthesis, the large ribosomal subunit joins after recognition of the start codon by:", "options": ["Initiator tRNA^Met in the P-site", "Release factors", "Elongation factors only", "RNA polymerase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 339, "question": "In the ubiquitin-proteasome system, deubiquitinating enzymes (DUBs) function to:", "options": ["Remove ubiquitin and rescue proteins from degradation", "Add polyubiquitin chains", "Activate E1", "Form autophagosomes"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 340, "question": "The enzyme deficient in cystinuria is involved in:", "options": ["Renal reabsorption of cystine and dibasic amino acids", "Lysosomal transport", "Urea cycle", "Purine salvage"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 341, "question": "In the integrated fed state, excess acetyl-CoA from carbohydrate metabolism is diverted to:", "options": ["Fatty acid synthesis", "Ketogenesis", "Gluconeogenesis", "Urea synthesis"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 342, "question": "Mallory-Denk bodies are aggregates of:", "options": ["Intermediate filaments in alcoholic hepatitis", "Glycogen", "Lipid droplets", "Ubiquitin only"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 343, "question": "The salvage pathway for purines is particularly important in:", "options": ["Erythrocytes and brain (high turnover, low de novo capacity)", "Liver only", "Adipose tissue", "Skeletal muscle"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 344, "question": "Autophagy is negatively regulated by:", "options": ["mTOR (under nutrient-rich conditions)", "AMPK", "Low ATP", "Starvation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 345, "question": "In tyrosinemia Type II, the defect is in:", "options": ["Tyrosine aminotransferase", "Fumarylacetoacetate hydrolase", "Homogentisate oxidase", "Phenylalanine hydroxylase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 346, "question": "The energy cost for synthesis of one urea molecule in the urea cycle is:", "options": ["Equivalent to 4 ATP", "2 ATP", "12 ATP", "No net ATP cost"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 347, "question": "Thymidylate synthase catalyzes the conversion of:", "options": ["dUMP → dTMP using methylene-THF", "UMP → UDP", "IMP → AMP", "Orotate → UMP"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 348, "question": "In prolonged starvation, muscle protein breakdown is minimized to spare:", "options": ["Muscle mass while brain uses ketones", "Glucose completely", "Amino acids for protein synthesis", "Uric acid production"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 349, "question": "Dihydropyrimidine dehydrogenase deficiency leads to severe toxicity with:", "options": ["5-Fluorouracil", "Allopurinol", "Methotrexate", "Aspirin"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 350, "question": "The amphibolic nature of the citric acid cycle allows it to provide intermediates for:", "options": ["Gluconeogenesis, amino acid synthesis, and heme synthesis", "Only ATP production", "Glycolysis", "β-oxidation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 351, "question": "Cystinosis is characterized by:", "options": ["Defective lysosomal cystine transporter", "Renal amino acid reabsorption defect", "Branched-chain ketoacid accumulation", "Purine overproduction"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 352, "question": "In the fasting state, hormone-sensitive lipase in adipose tissue is activated by:", "options": ["Glucagon and epinephrine (via cAMP)", "Insulin", "High glucose", "Cortisol only"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 353, "question": "Post-translational hydroxylation of proline and lysine in collagen requires:", "options": ["Vitamin C (ascorbate)", "Vitamin K", "Biotin", "PLP"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 354, "question": "The key regulatory enzyme in pyrimidine synthesis (CPS-II) is inhibited by:", "options": ["UTP", "PRPP", "AMP", "NAG"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 355, "question": "In amino acid metabolism, glutamate dehydrogenase catalyzes a reversible reaction linking:", "options": ["Nitrogen metabolism to the TCA cycle", "Glycolysis to gluconeogenesis", "Purine to pyrimidine", "Protein synthesis to degradation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 356, "question": "Scenario: A patient presents with arthritis, dark urine that blackens on standing, and ochronosis. The accumulated metabolite is:", "options": ["Homogentisic acid", "Phenylpyruvate", "Orotic acid", "Branched-chain ketoacids"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 357, "question": "Ribosome translocation during elongation requires:", "options": ["GTP and elongation factors (EF-Tu, EF-G)", "ATP only", "NADH", "FADH₂"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 358, "question": "In integration of metabolism during exercise, epinephrine stimulates:", "options": ["Muscle glycogenolysis and adipose lipolysis", "Hepatic glycogenesis", "Lipogenesis", "Protein anabolism"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 359, "question": "The enzyme orotate phosphoribosyltransferase is part of:", "options": ["UMP synthase in pyrimidine synthesis", "HGPRT", "CPS-I", "Argininosuccinate synthetase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 360, "question": "Defective chaperone function can lead to:", "options": ["Accumulation of misfolded proteins and diseases like amyloidosis", "Increased transcription", "Enhanced translation", "Reduced degradation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 361, "question": "In the glucose-alanine cycle, alanine serves to transport:", "options": ["Amino nitrogen from muscle to liver", "Glucose from liver to muscle", "Ketones", "Fatty acids"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 362, "question": "Scenario: An infant with severe hyperammonemia, vomiting, and lethargy after first protein feed. Most likely category of disorder:", "options": ["Urea cycle defect", "Branched-chain amino acid defect", "Purine salvage defect", "Fatty acid oxidation defect"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 363, "question": "Feedback inhibition in purine biosynthesis primarily regulates:", "options": ["Amidophosphoribosyltransferase and PRPP synthetase", "RNA polymerase", "Peptidyl transferase", "Lysosomal proteases"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 364, "question": "Microautophagy involves:", "options": ["Direct invagination of lysosomal membrane", "Autophagosome formation", "Proteasomal core", "Ubiquitin tagging"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 365, "question": "The link between amino acid catabolism and TCA cycle for glucogenic amino acids is primarily through:", "options": ["Pyruvate, α-ketoglutarate, succinyl-CoA, fumarate, oxaloacetate", "Acetyl-CoA only", "Ketone bodies", "Uric acid"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 366, "question": "In nucleic acid metabolism, ribonucleotide reductase is allosterically regulated to maintain balanced:", "options": ["dNTP pools for DNA synthesis", "rNTP pools", "Amino acid levels", "Urea production"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 367, "question": "Scenario: A child with intellectual disability, eczema, and mousy odour of urine. The accumulated amino acid is:", "options": ["Phenylalanine (PKU)", "Homogentisate", "Leucine", "Cystine"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 368, "question": "Cortisol induces expression of enzymes involved in:", "options": ["Gluconeogenesis and protein catabolism", "Glycolysis", "Lipogenesis", "Glycogenesis"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 369, "question": "The committed step in de novo pyrimidine synthesis is catalyzed by:", "options": ["Carbamoyl phosphate synthetase II (CPS-II)", "CPS-I", "Aspartate transcarbamoylase (in bacteria)", "Orotate phosphoribosyltransferase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 370, "question": "In protein turnover, the half-life of regulatory proteins is often short due to:", "options": ["Rapid ubiquitination and proteasomal degradation", "Slow lysosomal degradation", "High chaperone activity", "Lack of PTMs"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 371, "question": "Scenario: Dark pigmentation of connective tissue and arthritis in adulthood. Defective enzyme:", "options": ["Homogentisate 1,2-dioxygenase", "Tyrosine aminotransferase", "Phenylalanine hydroxylase", "Branched-chain α-ketoacid dehydrogenase"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 372, "question": "During translation termination, release factors recognize:", "options": ["Stop codons (UAA, UAG, UGA)", "Start codon", "Shine-Dalgarno sequence", "Promoter"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 373, "question": "In the integrated fasting state, adipose tissue releases:", "options": ["Free fatty acids and glycerol", "Glucose", "Amino acids", "Ketones"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 374, "question": "Adenosine deaminase deficiency leads to:", "options": ["Severe combined immunodeficiency (SCID)", "Gout", "Orotic aciduria", "Tyrosinemia"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 375, "question": "The amphibolic intermediates of TCA cycle used for heme synthesis is:", "options": ["Succinyl-CoA", "Acetyl-CoA", "Oxaloacetate", "Citrate"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 376, "question": "Scenario: A patient with self-mutilative behaviour, gout, and neurological issues. The enzyme deficiency is in:", "options": ["Purine salvage (HGPRT)", "Pyrimidine synthesis", "Urea cycle", "Amino acid transamination"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 377, "question": "Vitamin C is required as a cofactor for:", "options": ["Prolyl and lysyl hydroxylases in collagen synthesis", "γ-Carboxylation", "Carboxylases (biotin)", "Transaminases (PLP)"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 378, "question": "In metabolic integration, the hypothalamus and autonomic nervous system regulate:", "options": ["Appetite, energy expenditure, and hormonal secretion", "Only transcription", "Protein degradation exclusively", "Nucleic acid salvage"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 379, "question": "Cystathionine beta-synthase deficiency causes:", "options": ["Homocystinuria (with risk of thromboembolism)", "Cystinuria", "Cystinosis", "Alkaptonuria"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 380, "question": "The proteasome is a:", "options": ["ATP-dependent multi-subunit protease complex", "Lysosomal hydrolase", "Ribosomal component", "Mitochondrial enzyme"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 381, "question": "In the fed state, the liver converts excess glucose to:", "options": ["Glycogen and triacylglycerols (via de novo lipogenesis)", "Ketone bodies", "Urea", "Free amino acids"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 382, "question": "Scenario: An infant with failure to thrive, renal Fanconi syndrome, and cystine crystals. Diagnosis:", "options": ["Cystinosis", "Cystinuria", "Hartnup disease", "MSUD"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 383, "question": "Feedback regulation in nucleotide metabolism ensures:", "options": ["Balanced supply of purines and pyrimidines", "Unlimited synthesis", "No regulation", "Only catabolism"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 384, "question": "During autophagy, autophagosomes fuse with:", "options": ["Lysosomes to form autolysosomes", "Proteasomes", "Ribosomes", "Nucleus"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 385, "question": "The enzyme argininosuccinate lyase in the urea cycle produces:", "options": ["Arginine and fumarate", "Citrulline", "Carbamoyl phosphate", "Ornithine"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 386, "question": "In patients with orotic aciduria, supplementation with uridine bypasses the defect by:", "options": ["Providing exogenous pyrimidines for salvage", "Activating de novo synthesis", "Inhibiting CPS-II", "Enhancing urea cycle"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 387, "question": "Scenario: A premature infant develops haemolytic anaemia after receiving menadione (Vitamin K3). This is an example of:", "options": ["Drug-induced oxidative stress in immature systems", "Vitamin K deficiency", "Normal response", "Urea cycle overload"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 388, "question": "The glucose-alanine cycle is important for:", "options": ["Transfer of amino nitrogen from peripheral tissues to liver while providing gluconeogenic substrate", "Ketone transport", "Purine salvage", "Protein synthesis"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 389, "question": "Deficiency of dihydroorotate dehydrogenase would impair:", "options": ["Pyrimidine de novo synthesis", "Purine synthesis", "Urea cycle", "Amino acid transamination"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 390, "question": "In biochemical terms, the Warburg effect in cancer cells reflects:", "options": ["Increased aerobic glycolysis for biosynthetic precursors", "Defective TCA cycle", "Impaired protein synthesis", "Reduced nucleotide metabolism"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 391, "question": "Post-translational modification by phosphorylation is catalyzed by:", "options": ["Protein kinases", "Hydroxylases", "Carboxylases", "Transaminases"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 392, "question": "In the integration of metabolism, the Randle cycle (glucose-fatty acid cycle) describes:", "options": ["Reciprocal regulation between glucose and fatty acid oxidation", "Only carbohydrate pathways", "Protein-lipid interaction", "Nucleic acid-carbohydrate link"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 393, "question": "Scenario: Elevated serum transaminases (ALT/AST) in a patient with jaundice. This indicates:", "options": ["Hepatocellular damage with leakage of cytosolic enzymes", "Only biliary obstruction", "Muscle injury only", "Normal finding"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 394, "question": "The polyubiquitin chain is typically linked through lysine-48 for:", "options": ["Proteasomal targeting", "Lysosomal targeting", "Transcriptional activation", "Translation initiation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 395, "question": "In amino acid biosynthesis, glutamine synthetase is important for:", "options": ["Ammonia detoxification and nitrogen transport", "Urea production", "Purine ring synthesis", "Collagen formation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 396, "question": "Termination of protein synthesis involves release factors that recognize stop codons and promote:", "options": ["Hydrolysis of the ester bond linking the polypeptide to tRNA", "Peptide bond formation", "Translocation", "Initiation complex formation"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 397, "question": "Scenario: A patient with hyperuricemia and tophi. The biochemical basis is:", "options": ["Overproduction or underexcretion of uric acid", "Defective urea cycle", "Impaired pyrimidine catabolism", "Excess ketone bodies"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 398, "question": "Chaperones such as Hsp70 and Hsp60 assist in:", "options": ["Preventing aggregation and achieving native protein conformation", "Ubiquitin conjugation", "mRNA splicing", "DNA replication"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}, {"num": 399, "question": "The key regulatory step in de novo purine synthesis is inhibited by:", "options": ["AMP and GMP (feedback)", "High PRPP", "Low glutamine", "High ammonia"], "answerIndex": 0, "explanation": "", "section": "Integrated Clinical & Molecular Biology"}];
+
+let pool = [];
+let activeQuestions = [];
+let currentIndex = 0;
+let correctCount = 0;
+let answered = false;
+let missed = [];
+let answersLog = [];
+
+const setupScreen = document.getElementById('setup-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+
+const topicSelect = document.getElementById('topic-select');
+const lengthChips = document.getElementById('length-chips');
+const shuffleToggle = document.getElementById('shuffle-toggle');
+const startBtn = document.getElementById('start-btn');
+const poolCountEl = document.getElementById('pool-count');
+
+let selectedLength = 25;
+let shuffleOn = true;
+
+function buildTopicOptions(){
+  const sections = ['All topics'];
+  const seen = new Set();
+  QUESTIONS.forEach(q=>{
+    if(!seen.has(q.section)){ seen.add(q.section); sections.push(q.section); }
+  });
+  topicSelect.innerHTML = sections.map(s=>`<option value="${s}">${s}</option>`).join('');
+}
+
+function currentPoolForTopic(){
+  const topic = topicSelect.value;
+  if(!topic || topic === 'All topics') return QUESTIONS.slice();
+  return QUESTIONS.filter(q=>q.section===topic);
+}
+
+function refreshPoolCount(){
+  const p = currentPoolForTopic();
+  poolCountEl.textContent = p.length + ' question' + (p.length===1?'':'s') + ' in this topic';
+  buildLengthChips(p.length);
+}
+
+function buildLengthChips(max){
+  const options = [10,25,50,max];
+  const uniq = [...new Set(options)].filter(n=>n>0 && n<=max || n===max);
+  lengthChips.innerHTML = '';
+  uniq.forEach(n=>{
+    if(n>max) return;
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (n===selectedLength || (n===max && selectedLength>max) ? ' active' : '');
+    chip.textContent = (n===max) ? ('All (' + max + ')') : n;
+    chip.onclick = ()=>{
+      selectedLength = n;
+      [...lengthChips.children].forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+    };
+    lengthChips.appendChild(chip);
+  });
+  if(selectedLength > max || !uniq.includes(selectedLength)){
+    selectedLength = max;
+    if(lengthChips.children.length){
+      [...lengthChips.children].forEach(c=>c.classList.remove('active'));
+      lengthChips.children[lengthChips.children.length-1].classList.add('active');
+    }
+  }
+}
+
+topicSelect.addEventListener('change', refreshPoolCount);
+
+shuffleToggle.addEventListener('click', ()=>{
+  shuffleOn = !shuffleOn;
+  shuffleToggle.classList.toggle('on', shuffleOn);
+});
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+startBtn.addEventListener('click', ()=>{
+  let p = currentPoolForTopic();
+  if(shuffleOn) p = shuffle(p);
+  activeQuestions = p.slice(0, selectedLength);
+  beginQuiz(activeQuestions);
+});
+
+function beginQuiz(questions){
+  currentIndex = 0;
+  correctCount = 0;
+  missed = [];
+  answersLog = [];
+  setupScreen.classList.add('hidden');
+  resultScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  showQuestion();
+}
+
+const qcountEl = document.getElementById('qcount');
+const scoreLiveEl = document.getElementById('score-live');
+const sectionTagEl = document.getElementById('section-tag');
+const questionTextEl = document.getElementById('question-text');
+const optionsEl = document.getElementById('options');
+const explainEl = document.getElementById('explain');
+const nextBtn = document.getElementById('next-btn');
+const gaugeFill = document.getElementById('gauge-fill');
+const quitBtn = document.getElementById('quit-btn');
+
+function showQuestion(){
+  answered = false;
+  nextBtn.disabled = true;
+  nextBtn.textContent = 'Answer to continue';
+  const total = activeQuestions.length;
+  const q = activeQuestions[currentIndex];
+
+  qcountEl.textContent = 'Q' + String(currentIndex+1).padStart(3,'0') + ' / ' + total;
+  scoreLiveEl.textContent = correctCount + ' correct';
+  sectionTagEl.textContent = q.section;
+  questionTextEl.textContent = q.question;
+  explainEl.classList.remove('show');
+  explainEl.textContent = '';
+
+  const pct = total ? (currentIndex/total)*100 : 0;
+  gaugeFill.style.height = pct + '%';
+
+  optionsEl.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = '<span class="letter">' + letters[idx] + '</span><span>' + opt + '</span>';
+    btn.addEventListener('click', ()=> selectOption(idx, btn));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectOption(idx, btnEl){
+  if(answered) return;
+  answered = true;
+  const q = activeQuestions[currentIndex];
+  const correct = idx === q.answerIndex;
+  if(correct) correctCount++;
+  else missed.push(q);
+  answersLog.push({q, chosenIndex: idx, correct});
+
+  [...optionsEl.children].forEach((el, i)=>{
+    el.disabled = true;
+    if(i === q.answerIndex) el.classList.add('correct');
+    else if(i === idx) el.classList.add('incorrect');
+    else el.classList.add('dim');
+  });
+
+  if(q.explanation){
+    explainEl.textContent = q.explanation;
+    explainEl.classList.add('show');
+  }
+
+  scoreLiveEl.textContent = correctCount + ' correct';
+  nextBtn.disabled = false;
+  nextBtn.textContent = (currentIndex === activeQuestions.length-1) ? 'See results' : 'Next question';
+}
+
+nextBtn.addEventListener('click', ()=>{
+  if(!answered) return;
+  if(currentIndex === activeQuestions.length-1){
+    finishQuiz();
+  } else {
+    currentIndex++;
+    showQuestion();
+  }
+});
+
+quitBtn.addEventListener('click', ()=>{
+  if(answersLog.length===0){
+    setupScreen.classList.remove('hidden');
+    quizScreen.classList.add('hidden');
+    return;
+  }
+  finishQuiz();
+});
+
+function finishQuiz(){
+  quizScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+  gaugeFill.style.height = '100%';
+
+  const total = answersLog.length;
+  const correct = correctCount;
+  const pct = total ? Math.round((correct/total)*100) : 0;
+
+  document.getElementById('result-score').textContent = correct + ' / ' + total;
+  document.getElementById('result-pct').textContent = pct + '%';
+
+  let verdict = '';
+  if(pct >= 85) verdict = "Strong recall across the board. You're ready for this.";
+  else if(pct >= 65) verdict = 'Solid foundation — tighten up the missed topics below.';
+  else if(pct >= 40) verdict = 'Getting there. Focus another pass on the weak sections.';
+  else verdict = 'Early days — work through the missed section list below and try again.';
+  document.getElementById('verdict').textContent = verdict;
+
+  const bySection = {};
+  answersLog.forEach(({q, correct})=>{
+    if(!bySection[q.section]) bySection[q.section] = {correct:0, total:0};
+    bySection[q.section].total++;
+    if(correct) bySection[q.section].correct++;
+  });
+
+  const breakdownEl = document.getElementById('breakdown');
+  breakdownEl.innerHTML = '';
+  Object.keys(bySection).forEach(sec=>{
+    const {correct:c, total:t} = bySection[sec];
+    const p = Math.round((c/t)*100);
+    const row = document.createElement('div');
+    row.className = 'breakdown-row';
+    row.innerHTML =
+      '<span class="bd-name">' + sec + '</span>' +
+      '<span class="bd-bar-wrap"><span class="bd-bar" style="width:' + p + '%"></span></span>' +
+      '<span class="bd-frac">' + c + '/' + t + '</span>';
+    breakdownEl.appendChild(row);
+  });
+
+  const reviewCard = document.getElementById('review-card');
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+  const wrongOnes = answersLog.filter(a=>!a.correct);
+  if(wrongOnes.length === 0){
+    reviewCard.classList.add('hidden');
+  } else {
+    reviewCard.classList.remove('hidden');
+    const letters = ['A','B','C','D'];
+    wrongOnes.forEach(({q, chosenIndex})=>{
+      const item = document.createElement('div');
+      item.className = 'review-item';
+      item.innerHTML =
+        '<p class="review-q">' + q.question + '</p>' +
+        '<p class="review-your">Your answer: ' + letters[chosenIndex] + '. ' + q.options[chosenIndex] + '</p>' +
+        '<p class="review-correct">Correct: ' + letters[q.answerIndex] + '. ' + q.options[q.answerIndex] + '</p>';
+      reviewList.appendChild(item);
+    });
+  }
+
+  document.getElementById('retry-missed-btn').style.display = missed.length ? '' : 'none';
+}
+
+document.getElementById('restart-btn').addEventListener('click', ()=>{
+  resultScreen.classList.add('hidden');
+  setupScreen.classList.remove('hidden');
+});
+
+document.getElementById('retry-missed-btn').addEventListener('click', ()=>{
+  if(!missed.length) return;
+  const retryList = shuffleOn ? shuffle(missed) : missed.slice();
+  resultScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  beginQuiz(retryList);
+});
+
+buildTopicOptions();
+refreshPoolCount();
+</script>
+</body>
+</html>
